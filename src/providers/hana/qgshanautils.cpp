@@ -528,7 +528,14 @@ bool QgsHanaUtils::convertField( QgsField &field )
       fieldPrec = 0;
       break;
     case QMetaType::Type::QString:
-      if ( field.typeName() == "REAL_VECTOR"_L1 )
+      if ( field.typeName() == "HALF_VECTOR"_L1 )
+      {
+        if ( fieldSize > 0 )
+          fieldType = u"HALF_VECTOR(%1)"_s.arg( QString::number( fieldSize ) );
+        else
+          fieldType = u"HALF_VECTOR"_s;
+      }
+      else if ( field.typeName() == "REAL_VECTOR"_L1 )
       {
         if ( fieldSize > 0 )
           fieldType = u"REAL_VECTOR(%1)"_s.arg( QString::number( fieldSize ) );

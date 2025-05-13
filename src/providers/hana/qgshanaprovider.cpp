@@ -284,6 +284,7 @@ namespace
         }
         break;
       case QgsHanaDataType::Geometry:
+      case QgsHanaDataType::HalfVector:
       case QgsHanaDataType::RealVector:
         if ( isNull )
           stmt->setString( paramIndex, String() );
@@ -683,6 +684,8 @@ bool QgsHanaProvider::addFeatures( QgsFeatureList &flist, Flags flags )
     auto qType = mFields.at( idx ).type();
     if ( field.type == QgsHanaDataType::Geometry && qType == QMetaType::Type::QString )
       values << u"ST_GeomFromWKT(?, %1)"_s.arg( QString::number( field.srid ) );
+    else if ( field.type == QgsHanaDataType::HalfVector && qType == QMetaType::Type::QString )
+      values << u"TO_HALF_VECTOR(?)"_s;
     else if ( field.type == QgsHanaDataType::RealVector && qType == QMetaType::Type::QString )
       values << u"TO_REAL_VECTOR(?)"_s;
     else
@@ -1176,6 +1179,8 @@ bool QgsHanaProvider::changeAttributeValues( const QgsChangedAttributesMap &attr
         auto qType = mFields.at( fieldIndex ).type();
         if ( field.type == QgsHanaDataType::Geometry && qType == QMetaType::Type::QString )
           attrs << u"%1=ST_GeomFromWKT(?, %2)"_s.arg( QgsHanaUtils::quotedIdentifier( field.name ), QString::number( field.srid ) );
+        else if ( field.type == QgsHanaDataType::HalfVector && qType == QMetaType::Type::QString )
+          attrs << u"%1=TO_HALF_VECTOR(?)"_s.arg( QgsHanaUtils::quotedIdentifier( field.name ) );
         else if ( field.type == QgsHanaDataType::RealVector && qType == QMetaType::Type::QString )
           attrs << u"%1=TO_REAL_VECTOR(?)"_s.arg( QgsHanaUtils::quotedIdentifier( field.name ) );
         else
